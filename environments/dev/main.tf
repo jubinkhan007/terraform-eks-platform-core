@@ -72,7 +72,7 @@ module "karpenter" {
   private_subnet_ids = module.networking.private_subnet_ids
 }
 
-module "backend" {
+module "security" {
   source = "../../modules/security"
 
   environment         = "dev"
