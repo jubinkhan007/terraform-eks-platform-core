@@ -12,6 +12,25 @@ module "networking" {
   private_subnet_cidrs = ["10.0.10.0/24", "10.0.11.0/24", "10.0.12.0/24"]
 }
 
+module "eks" {
+  source = "../../modules/eks"
+
+  environment            = "dev"
+  cluster_name           = "dev-eks-cluster"
+  vpc_id                = module.networking.vpc_id
+  private_subnet_ids    = module.networking.private_subnet_ids
+  node_group_desired_size = 2
+}
+
+module "iam" {
+  source = "../../modules/iam"
+
+  environment       = "dev"
+  cluster_name      = module.eks.cluster_name
+  oidc_provider_arn = module.eks.oidc_provider_arn
+  oidc_provider_url = module.eks.oidc_provider_url
+}
+
 module "backend" {
   source = "../../modules/security"
 
