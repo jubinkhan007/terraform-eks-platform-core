@@ -72,10 +72,29 @@ module "karpenter" {
   private_subnet_ids = module.networking.private_subnet_ids
 }
 
+module "monitoring" {
+  source = "../../modules/monitoring"
+
+  environment = "dev"
+}
+
+module "backup" {
+  source = "../../modules/backup"
+
+  environment        = "dev"
+  cluster_name       = module.eks.cluster_name
+  oidc_provider_arn  = module.eks.oidc_provider_arn
+  oidc_provider_url  = module.eks.oidc_provider_url
+  backup_bucket_name = "terraform-eks-platform-backups-dev"
+}
+
 module "security" {
   source = "../../modules/security"
 
   environment         = "dev"
   state_bucket_name   = "terraform-eks-platform-state-dev"
   dynamodb_table_name = "terraform-eks-platform-locks-dev"
+  cluster_name        = module.eks.cluster_name
+  oidc_provider_arn   = module.eks.oidc_provider_arn
+  oidc_provider_url   = module.eks.oidc_provider_url
 }
